@@ -14,7 +14,7 @@ done
 if [ ! -f ./tv-pilot ]; then
     [ -f go.mod ] && [ -f main.go ] || fail 'Missing tv-pilot. Download the release for this platform.'
     command -v go >/dev/null 2>&1 || fail 'Building from source requires Go 1.25 or newer.'
-    GOTOOLCHAIN=local go build -mod=readonly -trimpath -o ./tv-pilot .
+    GOTOOLCHAIN=local go build -buildvcs=false -mod=readonly -trimpath -o ./tv-pilot .
 fi
 [ ! -L ./tv-pilot ] || fail 'Expected a local tv-pilot executable.'
 [ -x ./tv-pilot ] || chmod u+x ./tv-pilot

@@ -47,7 +47,7 @@ En una copia limpia del repositorio en Linux con Go 1.25 y Python 3.12 o posteri
 sh install.sh
 go vet ./...
 go test -race ./...
-go build -o tv-pilot .
+go build -buildvcs=false -o tv-pilot .
 .venv/bin/python -m unittest -v
 ```
 

@@ -18,7 +18,7 @@ try {
         $oldToolchain = $env:GOTOOLCHAIN
         try {
             $env:GOTOOLCHAIN = 'local'
-            & $go build '-mod=readonly' '-trimpath' '-o' '.\tv-pilot.exe' '.'
+            & $go build '-buildvcs=false' '-mod=readonly' '-trimpath' '-o' '.\tv-pilot.exe' '.'
             if ($LASTEXITCODE -ne 0) { throw 'Go build failed. Check Go 1.25+ and dependencies.' }
         } finally {
             $env:GOTOOLCHAIN = $oldToolchain

@@ -47,7 +47,7 @@ From a clean Linux checkout with Go 1.25+ and Python 3.12+ run the [CI checks](h
 sh install.sh
 go vet ./...
 go test -race ./...
-go build -o tv-pilot .
+go build -buildvcs=false -o tv-pilot .
 .venv/bin/python -m unittest -v
 ```
 
