@@ -589,7 +589,7 @@
   <script>
     'use strict';
     const $ = (id) => document.getElementById(id);
-    let es = (localStorage.lang || navigator.language).startsWith('es');
+    const es = localStorage.lang === 'es';
     const phrases = {
       close: ['Close', 'Cerrar'],
       agents: ['Agents', 'Agentes'],

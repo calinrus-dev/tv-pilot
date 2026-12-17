@@ -16,7 +16,7 @@ function New-TVPilotEnvironment {
             if ([IO.Path]::IsPathRooted($candidate)) {
                 $base = $candidate
             } else {
-                $base = (Get-Command $candidate -CommandType Application -ErrorAction SilentlyContinue).Source
+                $base = (Get-Command $candidate -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
             }
             if (-not $base) { continue }
             $selector = @()
@@ -46,7 +46,7 @@ try {
         if (-not ((Test-Path -LiteralPath 'go.mod') -and (Test-Path -LiteralPath 'main.go'))) {
             throw 'Missing tv-pilot.exe. Download the Windows release.'
         }
-        $go = (Get-Command go.exe -CommandType Application -ErrorAction SilentlyContinue).Source
+        $go = (Get-Command go.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
         if (-not $go) { throw 'Building from source requires Go 1.25 or newer.' }
         $oldToolchain = $env:GOTOOLCHAIN
         try {
