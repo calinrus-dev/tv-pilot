@@ -7,6 +7,7 @@ import (
 	"image/png"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -83,7 +84,10 @@ func TestShare(t *testing.T) {
 	}
 	path := filepath.Join(r.root, "lounge.png")
 	st, err := os.Stat(path)
-	if err != nil || st.Mode().Perm() != 0600 {
+	if err != nil || !st.Mode().IsRegular() {
+		t.Fatal("missing shared image")
+	}
+	if runtime.GOOS != "windows" && st.Mode().Perm() != 0600 {
 		t.Fatal("unsafe permissions")
 	}
 	res, err := r.consume("lounge")
@@ -193,7 +197,7 @@ func TestIndependentTVs(t *testing.T) {
 }
 
 func TestCLIInput(t *testing.T) {
-	for _, alias := range []string{"help", "pair-lg", "pair-samsung", "add-android"} {
+	for _, alias := range []string{"help", "config", "pair-lg", "pair-samsung", "add-android"} {
 		if validAlias(alias) {
 			t.Errorf("name collides with command %s", alias)
 		}

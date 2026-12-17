@@ -31,7 +31,12 @@ func (d *android) adb(ctx context.Context, args ...string) ([]byte, error) {
 	if d.run != nil {
 		return d.run(ctx, args...)
 	}
-	cmd := exec.CommandContext(ctx, "adb", append([]string{"-s", d.serial}, args...)...)
+	exe := adbPath()
+	if exe == "" {
+		return nil, errors.New("install Android Platform-Tools or set ANDROID_HOME")
+	}
+	cmd := exec.CommandContext(ctx, exe, append([]string{"-s", d.serial}, args...)...)
+	hideConsole(cmd)
 	out, err := cmd.StdoutPipe()
 	if err != nil {
 		return nil, err

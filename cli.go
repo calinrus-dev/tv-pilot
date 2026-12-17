@@ -75,7 +75,7 @@ func validate(a Action, driver string) error {
 
 func validAlias(name string) bool {
 	switch name {
-	case "help", "pair-lg", "pair-samsung", "add-android":
+	case "help", "config", "pair-lg", "pair-samsung", "add-android":
 		return false
 	}
 	return nameRE.MatchString(name)
@@ -143,8 +143,30 @@ func (r *Remote) cli(args []string) error {
 		fmt.Println(usage)
 		return nil
 	}
-	if len(args) == 1 && args[0] == "mcp" {
-		return r.serve()
+	if args[0] == "config" {
+		if len(args) < 2 {
+			return errors.New(configUsage)
+		}
+		a, err := parseAccess(args[2:])
+		if err != nil {
+			return err
+		}
+		value, err := a.config(args[1])
+		if err != nil {
+			return err
+		}
+		_, err = fmt.Println(value)
+		return err
+	}
+	if args[0] == "mcp" && (len(args) == 1 || strings.HasPrefix(args[1], "-")) {
+		a, err := parseAccess(args[1:])
+		if err != nil {
+			return err
+		}
+		return r.serve(a)
+	}
+	if len(args) == 1 && args[0] == "doctor" {
+		return json.NewEncoder(os.Stdout).Encode(r.doctor())
 	}
 	if len(args) == 1 && args[0] == "devices" {
 		return json.NewEncoder(os.Stdout).Encode(r.devices())

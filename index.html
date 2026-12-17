@@ -362,6 +362,77 @@
     [hidden] {
       display: none !important;
     }
+    #agents {
+      color: var(--lime);
+    }
+    #connect {
+      width: min(500px, 94%);
+    }
+    #connect .choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    #connect label {
+      min-width: 0;
+    }
+    #connect select {
+      width: 100%;
+    }
+    #connect small {
+      overflow-wrap: anywhere;
+    }
+    #fragment {
+      display: block;
+      width: 100%;
+      min-height: 145px;
+      resize: vertical;
+      font:
+        13px/1.5 ui-monospace,
+        monospace;
+      padding: 14px;
+      color: #d5e8c1;
+      background: #101519;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+    }
+    #destination {
+      font-weight: 550;
+      color: #e4ebf3;
+      font-family: ui-monospace, monospace;
+    }
+    #accessNote {
+      min-height: 20px;
+    }
+    @media (max-width: 490px) {
+      header .group {
+        gap: 5px;
+      }
+      header h1 {
+        font-size: 18px;
+      }
+      header svg {
+        width: 26px;
+        height: 26px;
+      }
+      #connect .choices {
+        grid-template-columns: 1fr;
+      }
+      #connect {
+        padding: 18px;
+      }
+      #lang {
+        padding: 4px;
+      }
+    }
+    @media (max-width: 359px) {
+      #brand {
+        display: none;
+      }
+      header h1 {
+        font-size: 16px;
+      }
+    }
     @media (max-width: 735px) {
       body {
         max-width: 470px;
@@ -379,7 +450,8 @@
         padding: 18px;
         gap: 14px;
       }
-      #add {
+      #add,
+      #agents {
         font-size: 14px;
         padding: 9px;
       }
@@ -409,7 +481,10 @@
       <span id="brand"></span>
       <h1>TV Pilot</h1>
     </div>
-    <div class="group"><button class="subtle" id="lang"></button><button id="add" data-i="add"></button></div>
+    <div class="group">
+      <button class="subtle" id="lang"></button><button id="agents" data-i="agents"></button
+      ><button id="add" data-i="add"></button>
+    </div>
   </header>
   <section class="panel" id="empty" hidden>
     <span id="mark"></span>
@@ -444,7 +519,47 @@
       <p id="note" role="status" aria-live="polite"></p>
     </section>
   </main>
-  <footer><span data-i="local"></span><span>TV Pilot · 0.1.1</span></footer>
+  <footer><span data-i="local"></span><span>TV Pilot · 0.2.0</span></footer>
+  <dialog id="connect" aria-labelledby="connectTitle">
+    <form method="dialog">
+      <div class="row">
+        <h2 id="connectTitle" data-i="connect"></h2>
+        <button id="done" class="subtle" type="button">✕</button>
+      </div>
+      <label
+        ><span data-i="client"></span>
+        <select id="client">
+          <option value="codex">OpenAI Codex</option>
+          <option value="cursor">Cursor</option>
+          <option value="claude">Claude Code</option>
+          <option value="antigravity">Google Antigravity</option>
+          <option value="gemini">Gemini CLI</option>
+          <option value="vscode">VS Code</option>
+          <option value="openai">OpenAI Agents SDK · Python</option>
+          <option value="stdio">MCP · stdio</option>
+        </select>
+      </label>
+      <div class="choices">
+        <label
+          ><span>TV</span
+          ><select id="scope"></select
+        ></label>
+        <label
+          ><span data-i="access"></span
+          ><select id="access">
+            <option value="read" data-i="read"></option>
+            <option value="full" data-i="full"></option></select
+        ></label>
+      </div>
+      <small id="accessNote"></small>
+      <label
+        ><small id="destination"></small>
+        <textarea id="fragment" readonly spellcheck="false" rows="7"></textarea>
+      </label>
+      <small id="copyNote" role="status" data-i="merge"></small>
+      <button type="button" class="primary" data-i="copy" id="copy"></button>
+    </form>
+  </dialog>
   <dialog id="dialog">
     <form id="pairing" autocomplete="off">
       <div class="row">
@@ -477,6 +592,32 @@
     let es = (localStorage.lang || navigator.language).startsWith('es');
     const phrases = {
       close: ['Close', 'Cerrar'],
+      agents: ['Agents', 'Agentes'],
+      connect: ['Connect an agent', 'Conecta un agente'],
+      client: ['Client', 'Cliente'],
+      access: ['Access', 'Acceso'],
+      all: ['All TVs', 'Todas las teles'],
+      read: ['Read only', 'Solo lectura'],
+      full: ['Control + images', 'Mando e imágenes'],
+      readInfo: [
+        'The agent can check status without sending commands or viewing images.',
+        'El agente puede consultar el estado sin enviar órdenes ni ver imágenes.',
+      ],
+      fullInfo: [
+        'The agent can send commands and request available images.',
+        'El agente podrá enviar órdenes y solicitar las imágenes disponibles.',
+      ],
+      merge: [
+        'Add this entry to your settings. Keep the other servers and restart the client.',
+        'Añade la entrada a tu configuración. Conserva los demás servidores y reinicia el cliente.',
+      ],
+      params: [
+        'Use these parameters to start the local server in your client.',
+        'Usa estos parámetros para iniciar el servidor local en tu cliente.',
+      ],
+      copy: ['Copy configuration', 'Copiar configuración'],
+      copied: ['Copied', 'Configuración copiada'],
+      manual: ['Select and copy the text above.', 'Selecciona y copia el texto de arriba.'],
       add: ['+ Add TV', '+ Añadir TV'],
       welcome: ['Your first remote', 'Tu primer mando'],
       intro: [
@@ -618,6 +759,59 @@
       if (!r.ok || res.error) throw new Error('TV');
       return res;
     }
+    const destinations = {
+      codex: '~/.codex/config.toml',
+      cursor: '~/.cursor/mcp.json',
+      claude: '.mcp.json',
+      antigravity: '~/.gemini/config/mcp_config.json',
+      gemini: '~/.gemini/settings.json',
+      vscode: '.vscode/mcp.json',
+      openai: 'MCPServerStdio · params',
+      stdio: 'MCP · stdio',
+    };
+    let configID = 0;
+    async function renderConfig() {
+      const id = ++configID,
+        value = $('client').value,
+        read = $('access').value === 'read';
+      $('copy').disabled = true;
+      $('copy').textContent = t('copy');
+      $('copyNote').textContent = t(['openai', 'stdio'].includes(value) ? 'params' : 'merge');
+      $('accessNote').textContent = t(read ? 'readInfo' : 'fullInfo');
+      $('destination').textContent = destinations[value];
+      $('fragment').value = '';
+      try {
+        const data = await api({ op: 'config', value, tv: $('scope').value, read_only: read });
+        if (id !== configID) return;
+        $('fragment').value = data.snippet;
+        $('copy').disabled = false;
+      } catch {
+        if (id === configID) $('copyNote').textContent = t('failure');
+      }
+    }
+    $('agents').onclick = () => {
+      $('scope').replaceChildren(new Option(t('all'), ''));
+      for (const d of devices) $('scope').add(new Option(d.tv, d.tv));
+      $('scope').value = current?.tv || '';
+      $('access').value = 'read';
+      $('connect').showModal();
+      renderConfig();
+    };
+    $('done').setAttribute('aria-label', t('close'));
+    $('done').onclick = () => $('connect').close();
+    $('client').onchange = $('access').onchange = $('scope').onchange = renderConfig;
+    $('copy').onclick = async () => {
+      const id = configID;
+      try {
+        await navigator.clipboard.writeText($('fragment').value);
+        if (id === configID) $('copy').textContent = t('copied');
+      } catch {
+        if (id !== configID) return;
+        $('fragment').focus();
+        $('fragment').select();
+        $('copyNote').textContent = t('manual');
+      }
+    };
     function pairingHelp() {
       const a = $('driver').value === 'android';
       $('addressLabel').textContent = t(a ? 'serial' : 'ip');
@@ -810,6 +1004,7 @@
       if (
         !current ||
         $('dialog').open ||
+        $('connect').open ||
         e.altKey ||
         e.ctrlKey ||
         e.metaKey ||

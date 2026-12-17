@@ -4,6 +4,12 @@
 
 Choose `darwin` for macOS. Use `arm64` for Apple Silicon or Windows/Linux on ARM64, and `amd64` for Intel or AMD x64. Keep the extracted folder together. Open a terminal there. The panel runs on 127.0.0.1 until you press Ctrl+C.
 
+## Diagnostics
+
+Run `./tv-pilot doctor` or `.\tv-pilot.exe doctor` in PowerShell. For LG and Samsung, check that `python` and your adapter show `true`. Android TV only needs `adb`. This checks local dependencies without connecting to a TV.
+
+Setup accepts `PYTHON` on Linux and macOS or `-Python` on Windows. To build for Android TV alone, use `sh install.sh --android-only` or `.\install.ps1 -AndroidOnly`. Set `TV_PILOT_CONFIG_DIR` to an absolute directory for separate profiles and `TV_PILOT_PYTHON` to override the runtime interpreter.
+
 ## Terminal
 
 The shell examples use Linux or macOS. On Windows, use the panel for text and Command Prompt for images, for example `tv-pilot.exe lounge share < menu.jpg`.
@@ -25,6 +31,8 @@ Already paired in the browser? Run `./tv-pilot devices`. Otherwise, use one of t
 Use IDs returned by `apps` and `inputs`. If the TV stops responding, check its IP, network and pairing approval. If the IP changed, pair again under a new name. Use a trusted network and keep the user configuration folder named `tv-pilot` private. It contains pairing keys.
 
 ## Codex
+
+[Connect other agents and limit access](agents.md)
 
 Register the executable from its permanent location. Start a new Codex session and ask “Which app is open on lounge? List its HDMI inputs.”
 

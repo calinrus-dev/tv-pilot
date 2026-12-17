@@ -4,7 +4,9 @@ import os
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
+from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
@@ -128,42 +130,115 @@ class WebOS(unittest.IsolatedAsyncioTestCase):
 
 
 class MCP(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        name = "tv-pilot.exe" if os.name == "nt" else "tv-pilot"
+        self.binary = Path(os.environ.get("PILOT_BIN", name)).resolve()
+        # Isolate all platform defaults, even if a config override is ignored.
+        self.env = dict(os.environ, HOME=tmp.name, APPDATA=tmp.name,
+                        USERPROFILE=tmp.name, XDG_CONFIG_HOME=tmp.name)
+        self.env.pop("TV_PILOT_CONFIG_DIR", None)
+        self.env.pop("TV_PILOT_PYTHON", None)
+        # Installed binaries must discover the adjacent virtual environment.
+        if not (self.binary.parent / ".venv").is_dir():
+            self.env["TV_PILOT_PYTHON"] = sys.executable
+
+    def profile(self, directory):
+        directory.mkdir(parents=True)
+        (directory / "demo.json").write_text(json.dumps({"driver":"lg","address":"192.168.10.8"}))
+
+    def test_platform_config(self):
+        base = self.root
+        if sys.platform == "darwin":
+            base = base / "Library" / "Application Support"
+        self.profile(base / "tv-pilot")
+        out = subprocess.run([self.binary, "devices"], cwd=self.root, env=self.env,
+                             capture_output=True, check=True, timeout=10)
+        self.assertEqual([d["tv"] for d in json.loads(out.stdout)["devices"]], ["demo"])
+        check = subprocess.run([self.binary, "doctor"], cwd=self.root, env=self.env,
+                               capture_output=True, check=True, timeout=20)
+        report = json.loads(check.stdout)
+        self.assertEqual(report["profiles"], 1)
+        for field in ("python", "lg", "samsung"):
+            self.assertTrue(report[field], field)
+        self.assertNotIn(b"demo", check.stdout)
+        self.assertNotIn(b"192.168", check.stdout)
+
+    def test_agent_configs(self):
+        for client in ("codex", "claude", "cursor", "antigravity", "gemini", "vscode", "openai", "stdio"):
+            with self.subTest(client=client):
+                result = subprocess.run(
+                    [self.binary, "config", client, "--read-only", "--tv", "demo"],
+                    cwd=self.root, env=self.env, capture_output=True, check=True, timeout=10,
+                )
+                if client == "codex":
+                    entry = tomllib.loads(result.stdout.decode())["mcp_servers"]["tv-pilot"]
+                else:
+                    entry = json.loads(result.stdout)
+                    if client == "vscode":
+                        entry = entry["servers"]["tv-pilot"]
+                    elif client not in ("openai", "stdio"):
+                        entry = entry["mcpServers"]["tv-pilot"]
+                command = Path(entry["command"])
+                self.assertTrue(command.is_absolute())
+                self.assertTrue(command.samefile(self.binary))
+                self.assertEqual(entry["args"], ["mcp", "--read-only", "--tv", "demo"])
+
+    @contextmanager
+    def server(self, *args):
+        directory = self.root / "Perfiles de salón"
+        self.profile(directory)
+        (directory / "other.json").write_bytes((directory / "demo.json").read_bytes())
+        self.env["TV_PILOT_CONFIG_DIR"] = str(directory)
+        with subprocess.Popen([self.binary, "mcp", *args], cwd=self.root, env=self.env,
+                              encoding="utf-8", stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
+            def query(method, params, number=None):
+                msg = dict(jsonrpc="2.0", method=method, params=params)
+                if number is not None:
+                    msg["id"] = number
+                proc.stdin.write(json.dumps(msg) + "\n")
+                proc.stdin.flush()
+                if number is not None:
+                    result = json.loads(proc.stdout.readline())
+                    self.assertEqual(result["id"], number)
+                    return result["result"]
+
+            start = query("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
+                          "clientInfo": {"name": "check", "version": "1"}}, 1)
+            self.assertEqual(start["serverInfo"]["name"], "tv-pilot")
+            query("notifications/initialized", {})
+            yield query
+            proc.stdin.close()
+            self.assertEqual(proc.wait(timeout=10), 0)
+
+    def test_read_only(self):
+        with self.server("--read-only", "--tv", "demo") as query:
+            names = {t["name"] for t in query("tools/list", {}, 2)["tools"]}
+            self.assertEqual(names, {"tv_devices", "tv_status", "tv_apps", "tv_inputs", "tv_focus"})
+            reply = query("tools/call", {"name": "tv_devices", "arguments": {}}, 3)
+            devices = json.loads(reply["content"][0]["text"])["devices"]
+            self.assertEqual([d["tv"] for d in devices], ["demo"])
+            self.assertEqual(set(devices[0]["actions"]), {"status", "apps", "inputs", "focus"})
+            other = query("tools/call", {"name": "tv_status", "arguments": {"tv": "other"}}, 4)
+            self.assertTrue(other["isError"])
+            self.assertIn("not allowed", str(other))
+
     def test_stdio(self):
-        with tempfile.TemporaryDirectory() as root:
-            directory = Path(root) / "tv-pilot"
-            directory.mkdir()
-            (directory / "demo.json").write_text(json.dumps({"driver":"lg","address":"192.168.10.8"}))
-            env = dict(os.environ, XDG_CONFIG_HOME=root, TV_PILOT_PYTHON=sys.executable)
-            with subprocess.Popen([os.environ.get("PILOT_BIN", "./tv-pilot"), "mcp"],
-                                  text=True, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                  env=env) as proc:
-                def query(method, params, number=None):
-                    msg = dict(jsonrpc="2.0", method=method, params=params)
-                    if number is not None:
-                        msg["id"] = number
-                    proc.stdin.write(json.dumps(msg)+"\n")
-                    proc.stdin.flush()
-                    if number is not None:
-                        result = json.loads(proc.stdout.readline())
-                        self.assertEqual(result["id"], number)
-                        return result["result"]
-                start = query("initialize", {"protocolVersion":"2025-06-18", "capabilities":{},
-                              "clientInfo":{"name":"check", "version":"1"}}, 1)
-                self.assertEqual(start["serverInfo"]["name"], "tv-pilot")
-                query("notifications/initialized", {})
-                names = {t["name"] for t in query("tools/list", {}, 2)["tools"]}
-                self.assertEqual(names, {"tv_devices","tv_status","tv_apps","tv_inputs","tv_focus","tv_screen","tv_act"})
-                reply = query("tools/call", {"name":"tv_devices","arguments":{}}, 3)
-                self.assertIn("demo", str(reply))
-                self.assertNotIn("192.168", str(reply))
-                bad = query("tools/call", {"name":"tv_act","arguments":{"tv":"demo","op":"pair"}}, 4)
-                self.assertTrue(bad["isError"])
-                # No key file. The real embedded worker must fail before contacting any host.
-                missing = query("tools/call", {"name":"tv_status","arguments":{"tv":"demo"}}, 5)
-                self.assertTrue(missing["isError"])
-                self.assertIn("FileNotFoundError", str(missing))
-                proc.stdin.close()
-                self.assertEqual(proc.wait(timeout=5),0)
+        with self.server() as query:
+            names = {t["name"] for t in query("tools/list", {}, 2)["tools"]}
+            self.assertEqual(names, {"tv_devices", "tv_status", "tv_apps", "tv_inputs",
+                                     "tv_focus", "tv_screen", "tv_act"})
+            reply = query("tools/call", {"name": "tv_devices", "arguments": {}}, 3)
+            self.assertIn("demo", str(reply))
+            self.assertNotIn("192.168", str(reply))
+            bad = query("tools/call", {"name": "tv_act", "arguments": {"tv": "demo", "op": "pair"}}, 4)
+            self.assertTrue(bad["isError"])
+            # No key file. The real embedded worker must fail before contacting any host.
+            missing = query("tools/call", {"name": "tv_status", "arguments": {"tv": "demo"}}, 5)
+            self.assertTrue(missing["isError"])
+            self.assertIn("FileNotFoundError", str(missing))
 
 
 if __name__ == "__main__":

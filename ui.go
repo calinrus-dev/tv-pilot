@@ -57,8 +57,9 @@ func openBrowser(url string) {
 
 type uiRequest struct {
 	Action
-	Driver  string `json:"driver,omitempty"`
-	Address string `json:"address,omitempty"`
+	Driver   string `json:"driver,omitempty"`
+	Address  string `json:"address,omitempty"`
+	ReadOnly bool   `json:"read_only,omitempty"`
 }
 
 func uiReply(w http.ResponseWriter, status int, result Result) {
@@ -117,6 +118,24 @@ func (r *Remote) uiHandler(host string, pair func(string, Profile) error) http.H
 		dec.DisallowUnknownFields()
 		if dec.Decode(&in) != nil || dec.Decode(new(any)) != io.EOF || in.Op == "" {
 			fail(http.StatusBadRequest, "Expected a single JSON action")
+			return
+		}
+		if in.Op == "config" {
+			if in.Driver != "" || in.Address != "" || in.Expect != "" || in.X != 0 || in.Y != 0 {
+				fail(http.StatusBadRequest, "Unexpected configuration field")
+				return
+			}
+			scope := access{ReadOnly: in.ReadOnly, TV: in.TV}
+			snippet, err := scope.config(in.Value)
+			if err != nil {
+				fail(http.StatusBadRequest, "Unknown client or invalid TV")
+				return
+			}
+			uiReply(w, http.StatusOK, Result{"snippet": snippet})
+			return
+		}
+		if in.ReadOnly {
+			fail(http.StatusBadRequest, "Only agent configuration accepts read_only")
 			return
 		}
 		if in.Op == "pair" {

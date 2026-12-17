@@ -1,8 +1,8 @@
 # TV Pilot
 
-Usa el portátil como mando de la tele. El [panel del navegador](docs/remote.png), la terminal y [Codex](docs/guia.md#codex) comparten las teles vinculadas. TV Pilot funciona en tu equipo.
+Usa el portátil como mando de la tele. El [panel del navegador](docs/remote.png), la terminal y [los clientes MCP](docs/agentes.md) comparten las teles vinculadas. TV Pilot funciona en tu equipo.
 
-[Descargar](https://github.com/calinrus-dev/tv-pilot/releases/latest) · [English](README.md) · [Guía](docs/guia.md) · [MIT](LICENSE)
+[Descargar](https://github.com/calinrus-dev/tv-pilot/releases/latest) · [English](README.md) · [Guía](docs/guia.md) · [Agentes](docs/agentes.md) · [MIT](LICENSE)
 
 ## Abre el mando
 
@@ -10,10 +10,15 @@ Descomprime el ZIP de tu equipo. Para LG o Samsung, instala Python 3.12 o poster
 
 | Equipo | Instalación | Arranque |
 | --- | --- | --- |
-| Linux o macOS | `sh install.sh` | `./tv-pilot` |
-| Windows PowerShell | `.\install.ps1` | `.\tv-pilot.exe` |
+| Linux | `sh install.sh` | `./tv-pilot` |
+| macOS | Abre `Install.command` o ejecuta `sh install.sh` | `./tv-pilot` |
+| Windows | Abre `Install.cmd` o ejecuta `.\install.ps1` en PowerShell | `.\tv-pilot.exe` |
 
 Pulsa **Añadir TV**. Introduce la IP local y acepta la solicitud en la tele. En Android TV, usa el identificador de `adb devices`. Muévete con las flechas, selecciona con Intro y vuelve con Esc.
+
+## Conecta un agente
+
+Abre **Agentes**, elige una tele y copia los ajustes de [Cursor, Claude Code, Antigravity, Gemini CLI, VS Code, Codex o el SDK de agentes de OpenAI](docs/agentes.md). El panel empieza en modo de solo lectura. Elige **Mando e imágenes** para permitir órdenes y capturas disponibles.
 
 ## Qué puedes hacer
 

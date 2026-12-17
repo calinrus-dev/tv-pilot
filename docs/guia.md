@@ -4,6 +4,12 @@
 
 Elige `darwin` para macOS. Usa `arm64` para Apple Silicon o equipos ARM64 y `amd64` para Intel o AMD de 64 bits. Conserva juntos los archivos del ZIP y abre una terminal en esa carpeta. El mando se ejecuta en 127.0.0.1 hasta que pulses Ctrl+C.
 
+## Diagnóstico
+
+Ejecuta `./tv-pilot doctor` o `.\tv-pilot.exe doctor` en PowerShell. Para LG y Samsung comprueba que `python` y el adaptador elegido indiquen `true`. Para Android TV basta con `adb`. La prueba es local y no comprueba la conexión con la tele.
+
+El instalador admite `PYTHON` en Linux y macOS y `-Python` en Windows. Para compilar solo para Android TV usa `sh install.sh --android-only` o `.\install.ps1 -AndroidOnly`. Puedes aislar los perfiles con una ruta absoluta en `TV_PILOT_CONFIG_DIR` y elegir el intérprete con `TV_PILOT_PYTHON`.
+
 ## Terminal
 
 Los ejemplos de terminal usan Linux o macOS. En Windows, usa el panel para escribir y el Símbolo del sistema para redirigir imágenes, por ejemplo `tv-pilot.exe salon share < menu.jpg`.
@@ -25,6 +31,8 @@ Si ya vinculaste la tele en el navegador, ejecuta `./tv-pilot devices`. Si es la
 Usa los identificadores de `apps` e `inputs`. Si la tele no responde, comprueba la IP, la red y el permiso de vinculación. Si cambió la IP, vincúlala con otro nombre. Usa una red de confianza y mantén privada la carpeta de configuración de usuario `tv-pilot`. Contiene las claves de vinculación.
 
 ## Codex
+
+[Configurar otros agentes y limitar permisos](agentes.md)
 
 Registra el ejecutable desde su ubicación definitiva. Abre otra sesión de Codex y prueba «¿Qué app está abierta en salon? Dime qué entradas HDMI tiene».
 

@@ -1,5 +1,6 @@
 import io
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -28,7 +29,9 @@ class SamsungRemote(unittest.TestCase):
         result = self.remote.execute({"op": "pair"})
         self.assertTrue(result["connected"])
         self.assertNotIn("demo", str(result))
-        self.assertEqual(self.path.stat().st_mode & 0o777, 0o600)
+        self.assertTrue(self.path.is_file())
+        if os.name == "posix":
+            self.assertEqual(self.path.stat().st_mode & 0o777, 0o600)
         self.assertTrue(self.connect.call_args.args[0].startswith("wss://tv.invalid:8002/"))
         for key, wire_key in [("OK", "KEY_ENTER"), ("BACK", "KEY_RETURN"), ("EXIT", "KEY_EXIT")]:
             result = self.remote.execute({"op": "press", "value": key})

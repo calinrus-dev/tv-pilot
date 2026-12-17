@@ -58,6 +58,7 @@ type worker struct {
 
 func (d *worker) start() error {
 	cmd := exec.Command(python(), "-I", "-u", "-X", "utf8", "-c", d.source, d.host, d.keyfile)
+	hideConsole(cmd)
 	in, err := cmd.StdinPipe()
 	if err != nil {
 		return err

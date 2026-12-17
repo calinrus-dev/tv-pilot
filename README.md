@@ -1,8 +1,8 @@
 # TV Pilot
 
-Use your computer as a TV remote. The [browser panel](docs/remote.png), terminal and [Codex](docs/guide.md#codex) share the same paired TVs. TV Pilot runs locally.
+Use your computer as a TV remote. The [browser panel](docs/remote.png), terminal and [MCP clients](docs/agents.md) share the same paired TVs. TV Pilot runs locally.
 
-[Download](https://github.com/calinrus-dev/tv-pilot/releases/latest) · [Español](README.es.md) · [Guide](docs/guide.md) · [MIT](LICENSE)
+[Download](https://github.com/calinrus-dev/tv-pilot/releases/latest) · [Español](README.es.md) · [Guide](docs/guide.md) · [Agents](docs/agents.md) · [MIT](LICENSE)
 
 ## Open the remote
 
@@ -10,10 +10,15 @@ Extract the ZIP for your computer. For LG or Samsung, install Python 3.12+ and r
 
 | Computer | Setup | Start |
 | --- | --- | --- |
-| Linux or macOS | `sh install.sh` | `./tv-pilot` |
-| Windows PowerShell | `.\install.ps1` | `.\tv-pilot.exe` |
+| Linux | `sh install.sh` | `./tv-pilot` |
+| macOS | Open `Install.command` or run `sh install.sh` | `./tv-pilot` |
+| Windows | Open `Install.cmd` or run `.\install.ps1` in PowerShell | `.\tv-pilot.exe` |
 
 Choose **Add TV**. Enter the TV’s local IP and approve the prompt on its screen. For Android TV, use the serial from `adb devices`. Use the arrow keys to navigate, Enter to select and Esc to go back.
+
+## Connect an agent
+
+Open **Agents**, pick a TV and copy the settings for [Cursor, Claude Code, Antigravity, Gemini CLI, VS Code, Codex or the OpenAI Agents SDK](docs/agents.md). The panel starts in read-only mode. Choose **Control + images** to allow remote actions and available screenshots.
 
 ## What can I control?
 

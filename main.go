@@ -16,12 +16,16 @@ import (
 	"unicode"
 )
 
-const usage = `tv-pilot 0.1.1
+const version = "0.2.0"
+
+const usage = `tv-pilot ` + version + `
   tv-pilot ui                            Open the local remote in a browser
   tv-pilot pair-samsung NAME PRIVATE_IP  Accept the prompt on the TV
   tv-pilot pair-lg NAME PRIVATE_IP       Accept the prompt on the TV
   tv-pilot add-android NAME SERIAL       Use an authorized Android TV from adb devices
-  tv-pilot devices | mcp
+  tv-pilot devices | doctor
+  tv-pilot mcp [--read-only] [--tv NAME]
+  ` + configUsage + `
   tv-pilot NAME status | apps | inputs | focus | screen > frame.png
   tv-pilot NAME share < screenshot.jpg   Share one LG image for two minutes
   tv-pilot NAME press HOME | launch APP_ID | input HDMI1
@@ -75,19 +79,27 @@ func (r *Remote) load(name string) (Profile, error) {
 	}
 	return p, nil
 }
-func (r *Remote) devices() Result {
+func (r *Remote) devices() Result { return r.visibleDevices(access{}) }
+
+func (r *Remote) visibleDevices(scope access) Result {
 	entries, _ := os.ReadDir(r.root)
 	list := []Result{}
 	for _, f := range entries {
 		name, ok := strings.CutSuffix(f.Name(), ".json")
-		if !ok {
+		if !ok || (scope.TV != "" && name != scope.TV) {
 			continue
 		}
 		p, err := r.load(name)
 		if err != nil {
 			continue
 		}
-		list = append(list, Result{"tv": name, "driver": p.Driver, "actions": actions(p.Driver)})
+		var allowed []string
+		for _, op := range actions(p.Driver) {
+			if scope.allows(name, op) {
+				allowed = append(allowed, op)
+			}
+		}
+		list = append(list, Result{"tv": name, "driver": p.Driver, "actions": allowed})
 	}
 	return Result{"devices": list}
 }
@@ -182,10 +194,24 @@ func (r *Remote) run(ctx context.Context, a Action) (Result, error) {
 	}
 	return v, nil
 }
+func configRoot() (string, error) {
+	if path, ok := os.LookupEnv("TV_PILOT_CONFIG_DIR"); ok {
+		if !filepath.IsAbs(path) {
+			return "", errors.New("TV_PILOT_CONFIG_DIR needs an absolute path")
+		}
+		return filepath.Clean(path), nil
+	}
+	base, err := os.UserConfigDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(base, "tv-pilot"), nil
+}
+
 func main() {
-	root, err := os.UserConfigDir()
+	root, err := configRoot()
 	if err == nil {
-		r := &Remote{root: filepath.Join(root, "tv-pilot"), sessions: make(map[string]*session)}
+		r := &Remote{root: root, sessions: make(map[string]*session)}
 		err = r.cli(os.Args[1:])
 		r.close()
 	}
