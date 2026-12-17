@@ -73,8 +73,16 @@ func validate(a Action, driver string) error {
 	return nil
 }
 
+func validAlias(name string) bool {
+	switch name {
+	case "help", "pair-lg", "pair-samsung", "add-android":
+		return false
+	}
+	return nameRE.MatchString(name)
+}
+
 func (r *Remote) add(name string, p Profile) error {
-	if !nameRE.MatchString(name) || !p.valid() {
+	if !validAlias(name) || !p.valid() {
 		return errors.New("invalid TV name or address")
 	}
 	if err := os.MkdirAll(r.root, 0700); err != nil {
@@ -117,6 +125,16 @@ func (r *Remote) add(name string, p Profile) error {
 	return nil
 }
 
+func readQuery(src io.Reader) (string, error) {
+	// Read one byte past the maximum query plus CRLF to detect a truncated input.
+	b, err := io.ReadAll(io.LimitReader(src, 303))
+	value := string(b)
+	if line, ok := strings.CutSuffix(value, "\n"); ok {
+		value = strings.TrimSuffix(line, "\r")
+	}
+	return value, err
+}
+
 func (r *Remote) cli(args []string) error {
 	if len(args) == 0 || len(args) == 1 && args[0] == "ui" {
 		return r.ui()
@@ -153,11 +171,10 @@ func (r *Remote) cli(args []string) error {
 	var err error
 	switch {
 	case a.Op == "text" && len(tail) == 0:
-		b, e := io.ReadAll(io.LimitReader(os.Stdin, 302))
-		if e != nil {
-			return e
+		a.Value, err = readQuery(os.Stdin)
+		if err != nil {
+			return err
 		}
-		a.Value = strings.TrimSuffix(string(b), "\n")
 	case a.Op == "move" && len(tail) == 2:
 		a.X, err = strconv.Atoi(tail[0])
 		if err == nil {

@@ -191,3 +191,22 @@ func TestIndependentTVs(t *testing.T) {
 		t.Fatal("queued request did not expire", err)
 	}
 }
+
+func TestCLIInput(t *testing.T) {
+	for _, alias := range []string{"help", "pair-lg", "pair-samsung", "add-android"} {
+		if validAlias(alias) {
+			t.Errorf("name collides with command %s", alias)
+		}
+	}
+	for _, ending := range []string{"", "\n", "\r\n"} {
+		query := strings.Repeat("x", 299) + " "
+		out, err := readQuery(strings.NewReader(query + ending))
+		if err != nil || out != query || !validText(out) {
+			t.Error("lost query content")
+		}
+		out, _ = readQuery(strings.NewReader(query + "\r\nmore"))
+		if validText(out) {
+			t.Error("accepted a truncated query")
+		}
+	}
+}

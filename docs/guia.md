@@ -6,6 +6,8 @@ Elige `darwin` para macOS. Usa `arm64` para Apple Silicon o equipos ARM64 y `amd
 
 ## Terminal
 
+Los ejemplos de terminal usan Linux o macOS. En Windows, usa el panel para escribir y el Símbolo del sistema para redirigir imágenes, por ejemplo `tv-pilot.exe salon share < menu.jpg`.
+
 Si ya vinculaste la tele en el navegador, ejecuta `./tv-pilot devices`. Si es la primera vez, elige una de las tres primeras órdenes y usa la IPv4 privada de la tele o su identificador autorizado de ADB.
 
 ```sh

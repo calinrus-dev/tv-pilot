@@ -6,6 +6,8 @@ Choose `darwin` for macOS. Use `arm64` for Apple Silicon or Windows/Linux on ARM
 
 ## Terminal
 
+The shell examples use Linux or macOS. On Windows, use the panel for text and Command Prompt for images, for example `tv-pilot.exe lounge share < menu.jpg`.
+
 Already paired in the browser? Run `./tv-pilot devices`. Otherwise, use one of the first three commands with your TV’s private IPv4 address or authorized ADB serial.
 
 ```sh

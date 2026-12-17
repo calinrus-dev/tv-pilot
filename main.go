@@ -16,7 +16,7 @@ import (
 	"unicode"
 )
 
-const usage = `tv-pilot 0.1.0
+const usage = `tv-pilot 0.1.1
   tv-pilot ui                            Open the local remote in a browser
   tv-pilot pair-samsung NAME PRIVATE_IP  Accept the prompt on the TV
   tv-pilot pair-lg NAME PRIVATE_IP       Accept the prompt on the TV

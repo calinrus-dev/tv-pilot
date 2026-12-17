@@ -186,8 +186,8 @@
         inset 0 1px #ffffff10;
     }
     .dial button {
-      width: 29%;
-      height: 29%;
+      width: 27%;
+      height: 27%;
       position: absolute;
       background: transparent;
       border: none;
@@ -199,19 +199,19 @@
     }
     .dial [data-key='UP'] {
       top: 1%;
-      left: 35.5%;
+      left: 36.5%;
     }
     .dial [data-key='LEFT'] {
-      top: 35.5%;
+      top: 36.5%;
       left: 1%;
     }
     .dial [data-key='RIGHT'] {
-      top: 35.5%;
+      top: 36.5%;
       right: 1%;
     }
     .dial [data-key='DOWN'] {
       bottom: 1%;
-      left: 35.5%;
+      left: 36.5%;
     }
     .dial [data-key='OK'] {
       top: 29%;
@@ -444,7 +444,7 @@
       <p id="note" role="status" aria-live="polite"></p>
     </section>
   </main>
-  <footer><span data-i="local"></span><span>TV Pilot · 0.1.0</span></footer>
+  <footer><span data-i="local"></span><span>TV Pilot · 0.1.1</span></footer>
   <dialog id="dialog">
     <form id="pairing" autocomplete="off">
       <div class="row">
@@ -476,6 +476,7 @@
     const $ = (id) => document.getElementById(id);
     let es = (localStorage.lang || navigator.language).startsWith('es');
     const phrases = {
+      close: ['Close', 'Cerrar'],
       add: ['+ Add TV', '+ Añadir TV'],
       welcome: ['Your first remote', 'Tu primer mando'],
       intro: [
@@ -593,6 +594,7 @@
         const b = button($(id), key, () => act('press', key));
         b.dataset.key = key;
         if (key !== 'OK') icon(b, key);
+        else b.setAttribute('aria-label', t('OK'));
       }
     }
     let devices = [],
@@ -628,6 +630,7 @@
       pairingHelp();
       $('dialog').showModal();
     };
+    $('close').setAttribute('aria-label', t('close'));
     $('close').onclick = () => $('dialog').close();
     $('dialog').oncancel = (e) => {
       if ($('submit').disabled) e.preventDefault();
@@ -825,6 +828,7 @@
       e.preventDefault();
       if (e.repeat) return;
       const b = document.querySelector('[data-key="' + key + '"]');
+      b.focus({ preventScroll: true });
       b.classList.add('hit');
       setTimeout(() => b.classList.remove('hit'), 140);
       b.click();

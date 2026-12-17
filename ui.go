@@ -121,7 +121,7 @@ func (r *Remote) uiHandler(host string, pair func(string, Profile) error) http.H
 		}
 		if in.Op == "pair" {
 			p := Profile{Driver: in.Driver, Address: in.Address}
-			if !nameRE.MatchString(in.TV) || !p.valid() || in.Action != (Action{TV: in.TV, Op: "pair"}) {
+			if !validAlias(in.TV) || !p.valid() || in.Action != (Action{TV: in.TV, Op: "pair"}) {
 				fail(http.StatusBadRequest, "Invalid TV name, driver or address")
 				return
 			}
