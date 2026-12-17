@@ -1,0 +1,13 @@
+/tv-pilot
+/bin/
+*.key
+*.log
+*.png
+*.jpg
+.env*
+*.local.json
+__pycache__/
+.venv/
+/graphify-out/
+
+!docs/remote.png

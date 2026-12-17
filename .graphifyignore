@@ -1,0 +1,11 @@
+.git/
+.venv/
+bin/
+graphify-out/
+__pycache__/
+*.log
+*.key
+*.png
+*.jpg
+.env*
+*.local.json

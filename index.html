@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TV Pilot</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root {
+      color-scheme: dark;
+      --lime: #c0fa80;
+      --dim: #a7b3bd;
+      --line: #303841;
+      --bg: #101317;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0 auto;
+      width: min(940px, 94%);
+      padding: 0 12px 30px;
+      background: var(--bg);
+      color: #f3f5f7;
+      font:
+        16px/1.45 system-ui,
+        sans-serif;
+    }
+    header,
+    section,
+    .row,
+    .group,
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header,
+    footer,
+    .row {
+      justify-content: space-between;
+    }
+    header {
+      height: 86px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 28px;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 23px;
+      letter-spacing: -0.7px;
+      font-weight: 710;
+    }
+    h2 {
+      font-size: 22px;
+      letter-spacing: -0.5px;
+    }
+    header svg {
+      color: var(--lime);
+      width: 35px;
+      height: 35px;
+    }
+    small,
+    .hint,
+    footer {
+      color: var(--dim);
+      font-size: 14px;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      border: 1px solid var(--line);
+      background: #222830;
+      border-radius: 12px;
+      padding: 12px 16px;
+      min-height: 46px;
+      min-width: 0;
+    }
+    select,
+    input {
+      background: #12171c;
+    }
+    button {
+      cursor: pointer;
+      transition:
+        background 0.12s,
+        transform 0.12s;
+      font-weight: 580;
+      touch-action: manipulation;
+    }
+    button:hover {
+      background: #333d49;
+    }
+    button:active,
+    button.hit {
+      transform: scale(0.94);
+      background: #41513f;
+    }
+    button:disabled,
+    fieldset:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    :focus-visible {
+      outline: 3px solid var(--lime);
+      outline-offset: 3px;
+    }
+    button svg {
+      display: block;
+      margin: auto;
+    }
+    svg {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .primary,
+    .primary:hover {
+      color: #15210c;
+      background: var(--lime);
+      border-color: transparent;
+    }
+    .primary:hover {
+      filter: brightness(0.93);
+    }
+    .subtle,
+    .subtle:hover {
+      background: transparent;
+      color: var(--dim);
+      border: 0;
+      padding: 6px;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 350px minmax(0, 1fr);
+      gap: 24px;
+    }
+    .panel,
+    dialog {
+      background: #191e24;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 26px;
+    }
+    .panel {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      align-items: stretch;
+    }
+    fieldset {
+      padding: 0;
+      margin: 0;
+      border: 0;
+      min-width: 0;
+    }
+    fieldset .group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    fieldset button {
+      height: 52px;
+      padding: 8px;
+    }
+    .dial {
+      position: relative;
+      margin: 20px auto;
+      width: min(96%, 258px);
+      aspect-ratio: 1;
+      border: 1px solid #3a434c;
+      border-radius: 50%;
+      background: radial-gradient(circle, #11161b 32%, #252c34 33%, #2c343e 100%);
+      box-shadow:
+        0 6px 12px #0003,
+        inset 0 1px #ffffff10;
+    }
+    .dial button {
+      width: 29%;
+      height: 29%;
+      position: absolute;
+      background: transparent;
+      border: none;
+      border-radius: 50%;
+    }
+    .dial button:hover,
+    .dial button.hit {
+      background: #ffffff12;
+    }
+    .dial [data-key='UP'] {
+      top: 1%;
+      left: 35.5%;
+    }
+    .dial [data-key='LEFT'] {
+      top: 35.5%;
+      left: 1%;
+    }
+    .dial [data-key='RIGHT'] {
+      top: 35.5%;
+      right: 1%;
+    }
+    .dial [data-key='DOWN'] {
+      bottom: 1%;
+      left: 35.5%;
+    }
+    .dial [data-key='OK'] {
+      top: 29%;
+      left: 29%;
+      width: 42%;
+      height: 42%;
+      font-size: 21px;
+      background: var(--lime);
+      color: #142009;
+      box-shadow: 0 3px 8px #0005;
+    }
+    #volume {
+      border-top: 1px solid var(--line);
+      margin-top: 18px;
+      padding-top: 18px;
+    }
+    #display {
+      min-height: 104px;
+      display: grid;
+      align-content: center;
+      gap: 7px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 18px;
+      overflow-wrap: anywhere;
+    }
+    #display small {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    #display small:before {
+      content: '';
+      width: 9px;
+      height: 9px;
+      border-radius: 100%;
+      background: #c9a259;
+    }
+    #display.live small:before {
+      background: var(--lime);
+      box-shadow: 0 0 0 4px #c0fa8014;
+    }
+    #name {
+      font-size: clamp(23px, 3vw, 31px);
+      letter-spacing: -1px;
+      font-weight: 680;
+      line-height: 1.2;
+    }
+    #tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    #tabs button {
+      flex: auto;
+      font-size: 14px;
+      padding: 9px;
+      min-height: 42px;
+    }
+    #tabs [aria-pressed='true'] {
+      color: var(--lime);
+      border-color: #95b37d;
+      background: #243326;
+    }
+    #list {
+      max-height: 254px;
+      overflow: auto;
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+    #list button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      overflow-wrap: anywhere;
+      text-align: left;
+    }
+    #list img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+    }
+    #list small {
+      margin-left: 8px;
+    }
+    #note {
+      margin-top: auto;
+      min-height: 24px;
+      font-size: 14px;
+      color: var(--dim);
+      overflow-wrap: anywhere;
+    }
+    #note.warn,
+    #error {
+      color: #ffb49a;
+    }
+    #tv {
+      max-width: 72%;
+      flex: 1;
+    }
+    #empty {
+      text-align: center;
+      padding: clamp(40px, 10vw, 110px) 20px;
+      align-items: center;
+    }
+    #empty p {
+      max-width: 46ch;
+    }
+    #empty svg {
+      color: var(--lime);
+      width: 92px;
+      height: 92px;
+      stroke-width: 1.3;
+    }
+    dialog {
+      color: inherit;
+      width: min(430px, 94%);
+      max-height: 92dvh;
+    }
+    dialog::backdrop {
+      background: #05080bce;
+    }
+    form,
+    label {
+      display: grid;
+      gap: 8px;
+    }
+    form {
+      gap: 16px;
+    }
+    label {
+      font-size: 14px;
+    }
+    label input,
+    label select {
+      font-size: 16px;
+    }
+    #query {
+      display: flex;
+      gap: 8px;
+    }
+    #query input {
+      flex: 1;
+    }
+    footer {
+      padding: 22px 4px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 735px) {
+      body {
+        max-width: 470px;
+        padding: 0 4px;
+      }
+      header {
+        height: 72px;
+        margin-bottom: 14px;
+      }
+      main {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+      }
+      .panel {
+        padding: 18px;
+        gap: 14px;
+      }
+      #add {
+        font-size: 14px;
+        padding: 9px;
+      }
+      .dial {
+        width: 212px;
+        margin: 12px auto;
+      }
+      #volume {
+        padding-top: 12px;
+        margin-top: 12px;
+      }
+      #display {
+        min-height: 60px;
+      }
+      footer {
+        font-size: 12px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      button {
+        transition: none;
+      }
+    }
+  </style>
+  <header>
+    <div class="group">
+      <span id="brand"></span>
+      <h1>TV Pilot</h1>
+    </div>
+    <div class="group"><button class="subtle" id="lang"></button><button id="add" data-i="add"></button></div>
+  </header>
+  <section class="panel" id="empty" hidden>
+    <span id="mark"></span>
+    <h2 data-i="welcome"></h2>
+    <p class="hint" data-i="intro"></p>
+    <button class="primary" id="start" data-i="pair"></button>
+  </section>
+  <main hidden>
+    <section class="panel">
+      <div class="row">
+        <select id="tv" aria-label="TV"></select
+        ><button id="refresh"></button>
+      </div>
+      <fieldset id="buttons">
+        <div class="group" id="nav"></div>
+        <div class="dial" id="dpad"></div>
+        <div class="group" id="media"></div>
+        <div class="group" id="volume"></div>
+      </fieldset>
+    </section>
+    <section class="panel">
+      <div id="display">
+        <small id="state"></small>
+        <div id="name"></div>
+        <p id="details" class="hint"></p>
+      </div>
+      <div id="tabs"></div>
+      <form id="query" hidden>
+        <input id="search" maxlength="100" required autocomplete="off" /><button data-i="send"></button>
+      </form>
+      <div id="list"></div>
+      <p id="note" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <footer><span data-i="local"></span><span>TV Pilot · 0.1.0</span></footer>
+  <dialog id="dialog">
+    <form id="pairing" autocomplete="off">
+      <div class="row">
+        <h2 data-i="pair"></h2>
+        <button class="subtle" type="button" id="close" aria-label="Close">✕</button>
+      </div>
+      <label
+        ><span data-i="platform"></span
+        ><select id="driver">
+          <option value="lg">LG webOS</option>
+          <option value="android">Android TV / Google TV</option>
+          <option value="samsung">Samsung Tizen</option>
+        </select></label
+      >
+      <label
+        ><span data-i="alias"></span
+        ><input id="alias" maxlength="40" required pattern="[a-zA-Z0-9][a-zA-Z0-9_\-]{0,39}" placeholder="tv"
+      /></label>
+      <label
+        ><span id="addressLabel"></span><input id="address" maxlength="128" required spellcheck="false"
+      /></label>
+      <small id="help"></small>
+      <p id="error" role="alert"></p>
+      <button class="primary" id="submit" data-i="pair"></button>
+    </form>
+  </dialog>
+  <script>
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    let es = (localStorage.lang || navigator.language).startsWith('es');
+    const phrases = {
+      add: ['+ Add TV', '+ Añadir TV'],
+      welcome: ['Your first remote', 'Tu primer mando'],
+      intro: [
+        'Pair an LG, Samsung or Android TV. Your devices stay on this computer.',
+        'Vincula una LG, Samsung o Android TV. Los perfiles se guardan en este equipo.',
+      ],
+      local: ['Local control · Keyboard arrows, Enter and Esc', 'Control local · Flechas, Intro y Esc'],
+      pair: ['Pair TV', 'Vincular TV'],
+      platform: ['TV platform', 'Sistema de la tele'],
+      alias: ['Name without spaces', 'Nombre sin espacios'],
+      send: ['Send', 'Enviar'],
+      refresh: ['Refresh status', 'Actualizar estado'],
+      search: ['Text for the active search field', 'Texto para el buscador activo'],
+      apps: ['Apps', 'Aplicaciones'],
+      inputs: ['Inputs', 'Entradas'],
+      screen: ['Capture', 'Captura'],
+      text: ['Type', 'Escribir'],
+      none: ['No entries available', 'Sin elementos disponibles'],
+      wait: ['Connecting…', 'Conectando…'],
+      offline: ['No response', 'Sin respuesta'],
+      connected: ['Connected', 'Conectada'],
+      ready: ['Ready', 'Listo'],
+      failure: [
+        'Check the connection and the action, then retry.',
+        'Revisa la conexión y la acción e inténtalo otra vez.',
+      ],
+      sent: ['Command sent', 'Orden enviada'],
+      select: ['Select a TV action above.', 'Elige una acción arriba.'],
+      shot: [
+        'Capture on demand. Protected video may be blank.',
+        'Captura bajo petición. El vídeo protegido puede aparecer en negro.',
+      ],
+      lgshot: ['Share a recent image first', 'Comparte una imagen reciente primero'],
+      focus: [
+        'Open a search field on the TV first. Never send passwords.',
+        'Abre antes el buscador en la tele. No envíes contraseñas.',
+      ],
+      audio: ['Volume', 'Volumen'],
+      mute: ['Muted', 'Silenciado'],
+      check: ['Check the TV to approve pairing…', 'Confirma la vinculación en la tele…'],
+      setup: [
+        'Enter the local IPv4 address and accept the prompt on your TV. Install the Python adapter first.',
+        'Introduce la IPv4 local y acepta la solicitud en la tele. Instala antes el adaptador de Python.',
+      ],
+      adb: ['Use a TV already authorized in adb devices.', 'Elige una tele ya autorizada en adb devices.'],
+      serial: ['ADB serial', 'Serie de ADB'],
+      ip: ['TV IP address', 'IP de la tele'],
+      pairFail: [
+        'Check the address, adapter installation and TV approval. Choose an unused name.',
+        'Comprueba la dirección, los adaptadores y el permiso en la tele. Usa un nombre nuevo.',
+      ],
+      BACK: ['Back', 'Atrás'],
+      HOME: ['Home', 'Inicio'],
+      MENU: ['Menu', 'Menú'],
+      UP: ['Up', 'Arriba'],
+      LEFT: ['Left', 'Izquierda'],
+      RIGHT: ['Right', 'Derecha'],
+      DOWN: ['Down', 'Abajo'],
+      OK: ['OK', 'Aceptar'],
+      PLAY: ['Play', 'Reproducir'],
+      PAUSE: ['Pause', 'Pausa'],
+      STOP: ['Stop', 'Detener'],
+      VOLUP: ['Volume up', 'Subir volumen'],
+      VOLDOWN: ['Volume down', 'Bajar volumen'],
+      MUTE: ['Mute', 'Silenciar'],
+    };
+    const t = (k) => phrases[k][+es];
+    const icons = {
+      brand: 'M4 3h16q2 0 2 2v12q0 2-2 2H4q-2 0-2-2V5q0-2 2-2M8 22h8M10 8l5 3-5 3Z',
+      refresh: 'M20 5v6h-6M4 19v-6h6M5 8a8 8 0 0 1 15 3M4 13a8 8 0 0 0 15 3',
+      BACK: 'M9 5l-6 6 6 6M4 11h10q7 0 7 8',
+      HOME: 'M3 11l9-8 9 8v10h-6v-7H9v7H3Z',
+      MENU: 'M4 6h16M4 12h16M4 18h16',
+      UP: 'M6 15l6-6 6 6',
+      DOWN: 'M6 9l6 6 6-6',
+      LEFT: 'M15 6l-6 6 6 6',
+      RIGHT: 'M9 6l6 6-6 6',
+      PLAY: 'M6 3l14 9-14 9Z',
+      PAUSE: 'M8 5v14M16 5v14',
+      STOP: 'M5 5h14v14H5Z',
+      VOLUP: 'M5 12h14M12 5v14',
+      VOLDOWN: 'M5 12h14',
+      MUTE: 'M3 9h4l5-4v14l-5-4H3ZM16 9l6 6M16 15l6-6',
+    };
+    function icon(el, key) {
+      el.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' + icons[key] + '"/></svg>';
+      el.title = t(key);
+      el.setAttribute('aria-label', t(key));
+    }
+    function button(parent, label, fn) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      b.onclick = fn;
+      parent.append(b);
+      return b;
+    }
+    document.documentElement.lang = es ? 'es' : 'en';
+    document.querySelectorAll('[data-i]').forEach((n) => (n.textContent = t(n.dataset.i)));
+    $('lang').textContent = es ? 'EN' : 'ES';
+    $('lang').onclick = () => {
+      localStorage.lang = es ? 'en' : 'es';
+      location.reload();
+    };
+    for (const id of ['brand', 'mark'])
+      $(id).innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + icons.brand + '"/></svg>';
+    icon($('refresh'), 'refresh');
+    for (const [id, keys] of Object.entries({
+      nav: ['BACK', 'HOME', 'MENU'],
+      dpad: ['UP', 'DOWN', 'LEFT', 'RIGHT', 'OK'],
+      media: ['PLAY', 'PAUSE', 'STOP'],
+      volume: ['VOLDOWN', 'MUTE', 'VOLUP'],
+    })) {
+      for (const key of keys) {
+        const b = button($(id), key, () => act('press', key));
+        b.dataset.key = key;
+        if (key !== 'OK') icon(b, key);
+      }
+    }
+    let devices = [],
+      current,
+      activeApp = '',
+      generation = 0,
+      refreshTimer,
+      revision = 0;
+    let queue = [];
+    function note(msg, warn = false) {
+      $('note').textContent = msg;
+      $('note').classList.toggle('warn', warn);
+    }
+    async function api(data) {
+      const r = await fetch('/api', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      const res = await r.json();
+      if (!r.ok || res.error) throw new Error('TV');
+      return res;
+    }
+    function pairingHelp() {
+      const a = $('driver').value === 'android';
+      $('addressLabel').textContent = t(a ? 'serial' : 'ip');
+      $('help').textContent = t(a ? 'adb' : 'setup');
+      $('address').placeholder = a ? 'adb devices' : '192.168.1.25';
+    }
+    $('driver').onchange = pairingHelp;
+    $('start').onclick = $('add').onclick = () => {
+      $('error').textContent = '';
+      pairingHelp();
+      $('dialog').showModal();
+    };
+    $('close').onclick = () => $('dialog').close();
+    $('dialog').oncancel = (e) => {
+      if ($('submit').disabled) e.preventDefault();
+    };
+    $('pairing').onsubmit = async (e) => {
+      e.preventDefault();
+      const tv = $('alias').value.trim();
+      $('submit').disabled = $('close').disabled = true;
+      $('error').textContent = t('check');
+      try {
+        const result = await api({
+          op: 'pair',
+          tv,
+          driver: $('driver').value,
+          address: $('address').value.trim(),
+        });
+        $('dialog').close();
+        $('pairing').reset();
+        populate(result, tv);
+      } catch {
+        $('error').textContent = t('pairFail');
+      } finally {
+        $('submit').disabled = $('close').disabled = false;
+      }
+    };
+    function populate(data, chosen) {
+      devices = data.devices;
+      $('tv').replaceChildren();
+      $('empty').hidden = devices.length > 0;
+      document.querySelector('main').hidden = !devices.length;
+      for (const d of devices) $('tv').add(new Option(d.tv, d.tv));
+      if (chosen) $('tv').value = chosen;
+      if (devices.length) selectTV();
+    }
+    function selectTV() {
+      clearTimeout(refreshTimer);
+      queue = [];
+      current = devices.find((d) => d.tv === $('tv').value);
+      activeApp = '';
+      generation++;
+      $('tabs').replaceChildren();
+      $('list').replaceChildren();
+      $('query').hidden = true;
+      $('search').value = '';
+      for (const op of ['apps', 'inputs', 'text', 'screen']) {
+        if (current.actions.includes(op)) {
+          const b = button($('tabs'), t(op), () => panel(op, b));
+          b.setAttribute('aria-pressed', 'false');
+        }
+      }
+      note(t(current.driver === 'samsung' ? 'ready' : 'select'));
+      refresh();
+    }
+    $('tv').onchange = selectTV;
+    async function refresh() {
+      clearTimeout(refreshTimer);
+      const id = ++revision;
+      $('name').textContent = current.tv;
+      $('state').textContent = t('wait');
+      $('display').classList.remove('live');
+      $('details').textContent = '';
+      try {
+        const d = await api({ op: 'status', tv: current.tv });
+        if (id !== revision) return;
+        activeApp = d.app || '';
+        $('state').textContent = t('connected') + ' · ' + current.driver.toUpperCase();
+        $('name').textContent = d.title || activeApp || current.tv;
+        $('display').classList.add('live');
+        $('details').textContent = [
+          d.volume != null ? t('audio') + ' ' + d.volume : '',
+          d.muted ? t('mute') : '',
+          d.sound_output || '',
+        ]
+          .filter(Boolean)
+          .join(' · ');
+      } catch {
+        if (id === revision) {
+          activeApp = '';
+          $('state').textContent = t('offline');
+          $('details').textContent = t('failure');
+        }
+      }
+    }
+    $('refresh').onclick = refresh;
+    // Keep short bursts in order. Discard old input on a slow connection or TV change.
+    async function act(op, value) {
+      if (!current) return;
+      const data = { op, value, tv: current.tv };
+      if (op === 'text') {
+        if (!activeApp) {
+          note(t('focus'), true);
+          return;
+        }
+        data.expect_app = activeApp;
+      }
+      const pending = queue;
+      if (pending.length >= 5 || (pending.length && (op !== 'press' || pending[0].data.op !== 'press')))
+        return;
+      pending.push({ data, at: performance.now() });
+      if (pending.length > 1) return;
+      while (pending.length && pending === queue) {
+        const next = pending[0];
+        if (performance.now() - next.at > 500) {
+          pending.length = 0;
+          note(t('failure'), true);
+          return;
+        }
+        try {
+          await api(next.data);
+          if (pending !== queue) return;
+          pending.shift();
+          note(t('sent'));
+          if (next.data.op === 'text') $('search').value = '';
+          if (
+            next.data.op !== 'press' ||
+            ['HOME', 'VOLUP', 'VOLDOWN', 'MUTE', 'BACK', 'OK'].includes(next.data.value)
+          ) {
+            clearTimeout(refreshTimer);
+            refreshTimer = setTimeout(refresh, 550);
+          }
+        } catch {
+          pending.length = 0;
+          if (pending === queue) note(t(op === 'text' ? 'focus' : 'failure'), true);
+          return;
+        }
+      }
+    }
+    $('search').placeholder = t('search');
+    $('search').setAttribute('aria-label', t('search'));
+    $('query').onsubmit = (e) => {
+      e.preventDefault();
+      act('text', $('search').value);
+    };
+    let latest = 0;
+    async function panel(op, b) {
+      const ticket = ++latest,
+        id = generation;
+      for (const el of $('tabs').children) el.setAttribute('aria-pressed', String(el === b));
+      const list = $('list');
+      list.replaceChildren();
+      $('query').hidden = op !== 'text';
+      if (op === 'text') {
+        note(t('focus'));
+        $('search').focus();
+        return;
+      }
+      note(t('wait'));
+      try {
+        const data = await api({ tv: current.tv, op });
+        if (ticket !== latest || id !== generation) return;
+        if (op === 'screen') {
+          const img = new Image();
+          img.src = 'data:image/png;base64,' + data.png;
+          img.alt = t('screen');
+          list.append(img);
+          note(t('shot'));
+          return;
+        }
+        for (const item of data[op]) {
+          const value = item.id || item,
+            label = item.title || item.label || value;
+          const el = button(list, label, () => act(op === 'apps' ? 'launch' : 'input', value));
+          if (op === 'inputs' && !/^HDMI[1-9]$/.test(value)) el.disabled = true;
+          const suffix = document.createElement('small');
+          suffix.textContent = op === 'apps' ? '↗' : value;
+          el.append(suffix);
+        }
+        note(data[op].length ? '' : t('none'));
+      } catch {
+        if (ticket !== latest || id !== generation) return;
+        if (op === 'screen' && current.driver === 'lg')
+          note(t('lgshot') + ' · tv-pilot ' + current.tv + ' share < image.jpg');
+        else note(t('failure'), true);
+      }
+    }
+    document.addEventListener('keydown', (e) => {
+      if (
+        !current ||
+        $('dialog').open ||
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.target.matches('input,select,textarea')
+      )
+        return;
+      const key = {
+        ArrowUp: 'UP',
+        ArrowRight: 'RIGHT',
+        ArrowLeft: 'LEFT',
+        ArrowDown: 'DOWN',
+        Enter: 'OK',
+        Escape: 'BACK',
+      }[e.key];
+      if (!key || (e.key === 'Enter' && e.target.matches('button') && !e.target.dataset.key)) return;
+      e.preventDefault();
+      if (e.repeat) return;
+      const b = document.querySelector('[data-key="' + key + '"]');
+      b.classList.add('hit');
+      setTimeout(() => b.classList.remove('hit'), 140);
+      b.click();
+    });
+    api({ op: 'devices' })
+      .then((data) => populate(data))
+      .catch(() => {
+        $('empty').hidden = false;
+        $('empty').querySelector('p').textContent = t('failure');
+      });
+  </script>
+</html>
